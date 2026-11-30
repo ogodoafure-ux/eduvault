@@ -597,6 +597,9 @@ app.post("/wallet/unlock-term", async (req, res) => {
 });
 // WROUTES_END
 app.get("/logout", (req, res) => req.session.destroy(() => res.redirect("/login")));
+
+// CLOUD_DOWNLOAD_FALLBACK
+app.get(/^\/download\/(https?:\/\/.*)$/, (req, res) => res.redirect(req.params[0]));
 app.listen(process.env.PORT || 3000, () => console.log("Server running"));
 
 

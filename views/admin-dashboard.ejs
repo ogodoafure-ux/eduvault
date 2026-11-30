@@ -155,7 +155,7 @@
                                 <td><%= row.email %></td>
                                 <td><span class="badge"><%= row.academic_class.replace("_", " ") %></span></td>
                                 <td><%= row.term_number %> Term</td>
-                                <td><a href="/download/<%= row.file_name %>" target="_blank" class="download-btn">📄 View Document</a></td>
+                                <td><a href="<%= String(row.file_name).startsWith('http') ? row.file_name : '/download/' + row.file_name %>" target="_blank" class="download-btn">📄 View Document</a></td>
                             <td><form action="/admin/confirm-bonafide" method="POST" style="margin:0;"><input type="hidden" name="studentId" value="<%= typeof u !== "undefined" ? u.id : (typeof s !== "undefined" ? s.id : "") %>"><button type="submit" style="background:<%= ((typeof u !== "undefined" && u.is_bonafide) || (typeof s !== "undefined" && s.is_bonafide)) ? "#15803d" : "#1e3a8a" %>;color:#fff;border:none;padding:0.35rem 0.65rem;border-radius:0.35rem;font-size:0.78rem;font-weight:bold;cursor:pointer;"><%= ((typeof u !== "undefined" && u.is_bonafide) || (typeof s !== "undefined" && s.is_bonafide)) ? "✓ Bonafide Confirmed" : "Confirm Bonafide" %></button></form></td></tr>
                         <% }) %>
                     </tbody>
