@@ -524,6 +524,36 @@ app.post("/paystack/webhook", async (req, res) => {
     try { if (req.body && req.body.event === "charge.success" && req.body.data && req.body.data.metadata) await unlockStudentTerm(Number(req.body.data.metadata.user_id), req.body.data.metadata.class_id, req.body.data.metadata.term_number); } catch (e) {}
     res.sendStatus(200);
 });
+// SCHOOL_UPLOAD_START
+app.post("/school/upload-result", upload.single("resultDoc"), async (req, res) => {
+  const u = req.session.user;
+  if (!u || !u.is_admin) return res.redirect("/login");
+  const isSuper = (u.email === "admin@school.com");
+  const schoolName = String(u.school_name || "").trim();
+  const studentId = Number(req.body.studentId || 0);
+  const cid = String(req.body.classId || "").toUpperCase().trim();
+  const term = String(req.body.term || "").trim();
+  if (!studentId || !cid || !["1", "2", "3"].includes(term) || !req.file) {
+    return res.redirect("/admin/dashboard?smsg=missing");
+  }
+  try {
+    await pool.query("ALTER TABLE student_results ADD COLUMN IF NOT EXISTS school_verified BOOLEAN DEFAULT FALSE");
+    await pool.query("ALTER TABLE student_results ADD COLUMN IF NOT EXISTS verified_by_school TEXT");
+    const stQ = isSuper
+      ? await pool.query("SELECT id, school_name FROM users WHERE id = $1 AND is_admin = FALSE", [studentId])
+      : await pool.query("SELECT id, school_name FROM users WHERE id = $1 AND is_admin = FALSE AND LOWER(TRIM(school_name)) = LOWER(TRIM($2))", [studentId, schoolName]);
+    if (!stQ.rows || stQ.rows.length === 0) return res.redirect("/admin/dashboard?smsg=unauthorized");
+    const officialSchool = isSuper ? String(stQ.rows[0].school_name || "Partner School").trim() : schoolName;
+    const up = await cloudinary.uploader.upload(req.file.path, { folder: "eduvault_results", resource_type: "auto" });
+    await pool.query("DELETE FROM student_results WHERE user_id = $1 AND academic_class = $2 AND term_number = $3", [studentId, cid, term]);
+    await pool.query("INSERT INTO student_results (user_id, academic_class, term_number, file_name, school_verified, verified_by_school) VALUES ($1, $2, $3, $4, TRUE, $5)", [studentId, cid, term, up.secure_url, officialSchool]);
+    return res.redirect("/admin/dashboard?smsg=uploaded");
+  } catch (e) {
+    console.error("School upload err:", e.message);
+    return res.redirect("/admin/dashboard?smsg=err");
+  }
+});
+// SCHOOL_UPLOAD_END
 app.post("/upload-result", upload.single("resultDoc"), async (req, res) => {
     if (!req.session.userId || !req.file) return res.redirect("/dashboard");
     try {
