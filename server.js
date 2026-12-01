@@ -29,6 +29,10 @@ async function initDB() {
 }
 initDB();
 app.use(express.urlencoded({ extended: true }));
+// STYPE_MW_START
+app.post("/register",async(req,res,next)=>{try{await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS school_type VARCHAR(30) DEFAULT 'private'");const st=String(req.body.schoolType||"private").trim().toLowerCase()==="public"?"public":"private";const em=String(req.body.email||"").trim().toLowerCase();res.on("finish",()=>{if(em)pool.query("UPDATE users SET school_type=$1 WHERE LOWER(TRIM(email))=$2",[st,em]).catch(()=>{});});}catch(e){}next();});
+// STYPE_MW_END
+
 app.use(express.json());
 app.set("view engine", "ejs");
 app.use("/download", express.static(path.join(__dirname, "uploads")));
@@ -475,11 +479,7 @@ app.post("/admin/reset-user-password", async (req, res) => {
         }
     } catch (e) { console.error("Admin reset err:", e.message); }
     res.redirect("/admin/dashboard");
-});
-
-// STYPE_MW_START
-app.post("/register",async(req,res,next)=>{try{await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS school_type VARCHAR(30) DEFAULT 'private'");const st=String(req.body.schoolType||"private").trim().toLowerCase()==="public"?"public":"private";const em=String(req.body.email||"").trim().toLowerCase();res.on("finish",()=>{if(em)pool.query("UPDATE users SET school_type=$1 WHERE LOWER(TRIM(email))=$2",[st,em]).catch(()=>{});});}catch(e){}next();});
-// STYPE_MW_ENDapp.post("/admin/update-school-subaccount", async (req, res) => {
+});app.post("/admin/update-school-subaccount", async (req, res) => {
     if (!req.session.userId || !req.session.isAdmin) return res.redirect("/login");
     const isSuper = req.session.isSuperAdmin || (req.session.user && req.session.user.email === "admin@school.com");
     if (!isSuper) return res.status(403).send("Unauthorized");
