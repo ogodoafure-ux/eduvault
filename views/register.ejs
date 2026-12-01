@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -59,6 +59,20 @@
         </div>
     <% } %>
 </div>
+
+<!-- REF_CODE_START -->
+<div style="margin-top:0.85rem;margin-bottom:0.85rem;background:#f8fafc;border:1px solid #cbd5e1;border-radius:0.65rem;padding:0.75rem 0.9rem;">
+  <label style="display:block;font-weight:700;font-size:0.85rem;color:#1e293b;margin-bottom:0.35rem;">Individual Referrer Code <span style="font-weight:400;color:#64748b;">(Optional — auto-filled if you used a referral link)</span></label>
+  <input type="text" id="refCodeInput" name="refCode" value="<%= typeof refCode !== 'undefined' && refCode ? refCode : '' %>" placeholder="e.g. AFURE12" maxlength="30" style="width:100%;padding:0.65rem 0.75rem;border:1px solid #cbd5e1;border-radius:0.5rem;box-sizing:border-box;text-transform:uppercase;font-weight:700;letter-spacing:0.04em;">
+</div>
+<script>
+  (function(){
+    var inp = document.getElementById('refCodeInput');
+    var p = new URLSearchParams(window.location.search).get('ref');
+    if (inp && p && !inp.value) inp.value = p.trim().toUpperCase();
+  })();
+</script>
+<!-- REF_CODE_END -->
 <button type="submit">Register Account</button>
         </form>
         <div class="link">Already have an account? <a href="/login">Log In</a></div>
