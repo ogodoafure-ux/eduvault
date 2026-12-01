@@ -509,9 +509,9 @@ app.post("/admin/remove-winner", async (req, res) => {
     await pool.query("DELETE FROM grant_winners WHERE id = $1", [req.body.winnerId]);
     res.redirect("/admin/dashboard");
 });
-app.post("/paystack/initialize", (req, res) => {
+app.post("/paystack/initialize", async (req, res) => { let _sub=null,_chg=null; try{const ur=await pool.query("SELECT referred_by FROM users WHERE id=$1",[req.session.userId]);const cd=String((ur.rows&&ur.rows[0]&&ur.rows[0].referred_by)||"").trim().toUpperCase();if(cd){const ri=await pool.query("SELECT paystack_subaccount,commission_naira,is_verified FROM referrers WHERE UPPER(TRIM(ref_code))=$1 LIMIT 1",[cd]);if(ri.rows&&ri.rows[0]&&ri.rows[0].is_verified&&ri.rows[0].paystack_subaccount){_sub=ri.rows[0].paystack_subaccount.trim();_chg=(6000-(Number(ri.rows[0].commission_naira||1000)===500?500:1000))*100;}}}catch(e){}
     if (!req.session.userId) return res.redirect("/login");
-    const payload = JSON.stringify({ email: req.session.user.email, amount: 600000, currency: "NGN", callback_url: `${req.headers["x-forwarded-proto"] || req.protocol}://${req.get("host")}/paystack/callback`, metadata: { user_id: req.session.userId, class_id: req.body.classId, term_number: req.body.termNumber } });
+    const payload = JSON.stringify({ email: req.session.user.email, amount: 600000, currency: "NGN", ...(_sub?{subaccount:_sub,transaction_charge:_chg}:{}), callback_url: `${req.headers["x-forwarded-proto"] || req.protocol}://${req.get("host")}/paystack/callback`, metadata: { user_id: req.session.userId, class_id: req.body.classId, term_number: req.body.termNumber } });
     const pReq = https.request({ hostname: "api.paystack.co", port: 443, path: "/transaction/initialize", method: "POST", headers: { "Authorization": "Bearer " + String(process.env.PAYSTACK_SECRET_KEY || "").trim(), "Content-Type": "application/json", "Content-Length": Buffer.byteLength(payload) } }, (pRes) => {
         let chunks = []; pRes.on("data", c => chunks.push(c));
         pRes.on("end", () => { try { const d = JSON.parse(Buffer.concat(chunks).toString("utf8")); if (d.status && d.data && d.data.authorization_url) return res.redirect(d.data.authorization_url); res.send("Paystack error: " + (d.message || "")); } catch (e) { res.status(500).send("Error"); } });
@@ -620,7 +620,7 @@ app.post("/wallet/topup", (req, res) => {
   const payload = JSON.stringify({
     email: req.session.user.email,
     amount: amt * 100,
-    currency: "NGN",
+    currency: "NGN", ...(_sub?{subaccount:_sub,transaction_charge:_chg}:{}),
     callback_url: `${req.headers["x-forwarded-proto"] || req.protocol}://${req.get("host")}/paystack/callback`,
     metadata: { purpose: "wallet_topup", user_id: req.session.userId }
   });
