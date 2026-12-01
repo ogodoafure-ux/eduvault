@@ -186,7 +186,7 @@ function makeSchoolSlug(name) {
     return String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }
 
-app.get("/school/:slug", async (req, res) => {
+app.get(["/school/:slug","/:slug"], async (req, res) => {
     const slug = makeSchoolSlug(req.params.slug);
     try {
         const schRes = await pool.query("SELECT DISTINCT school_name FROM users WHERE is_admin = TRUE AND school_name IS NOT NULL AND school_name != 'General' ORDER BY school_name ASC");
