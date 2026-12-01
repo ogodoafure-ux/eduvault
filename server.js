@@ -551,8 +551,7 @@ app.post("/paystack/webhook", async (req, res) => {
 });
 // SCHOOL_UPLOAD_START
 app.post("/school/upload-result", upload.single("resultDoc"), async (req, res) => {
-  const u = req.session.user;
-  if (!u || !u.is_admin) return res.redirect("/login");
+  if (!req.session.userId) return res.redirect("/login"); const uRes = await pool.query("SELECT id, email, school_name, is_admin FROM users WHERE id = $1", [req.session.userId]); const u = uRes.rows && uRes.rows[0]; if (!u || !u.is_admin) return res.redirect("/login");
   const isSuper = (u.email === "admin@school.com");
   const schoolName = String(u.school_name || "").trim();
   const studentId = Number(req.body.studentId || 0);
