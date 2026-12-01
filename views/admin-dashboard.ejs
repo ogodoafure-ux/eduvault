@@ -25,7 +25,7 @@
     </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 L56 13 V31 C56 46 45 55 32 60 C19 55 8 46 8 31 V13 Z' fill='%231e3a8a' stroke='%23eab308' stroke-width='3'/%3E%3Cpolygon points='32,17 48,24 32,31 16,24' fill='%23ffffff'/%3E%3Cpath d='M21 37 Q26.5 34 32 37.5 Q37.5 34 43 37 V46 Q37.5 43 32 46.5 Q26.5 43 21 46 Z' fill='%23eab308'/%3E%3C/svg%3E">
 </head>
-<body>
+<body><% if(typeof savedAccounts!=="undefined"&&savedAccounts.length>0){ %><div style="background:#0f172a;color:#f8fafc;padding:0.45rem 1rem;font-size:0.8rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0.45rem;border-bottom:2px solid #2563eb;"><strong style="color:#fde047;">👥 Browser Accounts:</strong><% savedAccounts.forEach(ac=>{ const act=Number(ac.id)===Number(activeAccountId); %><a href="/switch-account/<%= ac.id %>" style="text-decoration:none;padding:3px 9px;border-radius:999px;font-weight:700;background:<%= act?"#2563eb":"#1e293b" %>;color:<%= act?"#fff":"#cbd5e1" %>;border:1px solid <%= act?"#60a5fa":"#334155" %>;"><%= act?"● ":"" %><%= ac.name %> (<%= ac.isAdmin?"Admin":"Student" %>)</a><% }); %><a href="/login?add=1" style="text-decoration:none;padding:3px 9px;border-radius:999px;font-weight:700;background:#059669;color:#fff;">+ Add Account</a></div><% } %>
 <% if (typeof isSuper !== 'undefined' && !isSuper && typeof schoolName !== 'undefined' && schoolName && schoolName !== 'General') { 
     const _slug = schoolName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   const _fullLink = 'https://' + ['nigeriapryandsecresultvaults','com'].join('.') + '/school/' + _slug;
