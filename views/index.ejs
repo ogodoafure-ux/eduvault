@@ -64,6 +64,40 @@
     </nav>
 
     <div class="container">
+        <div id="stake50mBanner" style="margin:1.1rem 0 1.35rem 0;background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 52%,#0f172a 100%);border:2.5px solid #facc15;border-radius:1rem;padding:1.15rem 1.35rem;box-shadow:0 14px 34px rgba(30,58,138,.28),0 0 0 4px rgba(250,204,21,.18);position:relative;overflow:hidden;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.85rem;margin-bottom:0.55rem;">
+                <span style="display:inline-flex;align-items:center;gap:0.45rem;background:linear-gradient(90deg,#facc15,#fde047);color:#0f172a;font-weight:900;font-size:0.82rem;letter-spacing:0.06em;text-transform:uppercase;padding:0.35rem 0.85rem;border-radius:999px;box-shadow:0 4px 12px rgba(250,204,21,.35);">&#127942; TOTAL ₦50,000,000 AT STAKE &bull; 10 LUCKY STUDENTS &times; ₦5,000,000 EACH</span>
+                <span style="color:#fde047;font-weight:800;font-size:0.82rem;letter-spacing:0.03em;">&#9889; 1ST TERM RESULT UPLOAD WINDOW OPEN</span>
+            </div>
+            <div id="rotatingStakeHeadline" style="min-height:3.6rem;display:flex;align-items:center;font-size:clamp(1.12rem,2.3vw,1.52rem);font-weight:900;line-height:1.32;color:#ffffff;letter-spacing:-0.01em;transition:opacity 0.45s ease,transform 0.45s ease;">
+                SIGN UP YOUR CHILD &amp; UPLOAD THEIR <span style="color:#fde047;text-decoration:underline;text-underline-offset:4px;">&nbsp;1ST TERM RESULT NOW&nbsp;</span> &mdash; YOUR CHILD COULD BE AMONG THE <span style="color:#fde047;">&nbsp;10 LUCKY STUDENTS TO GRAB ₦5,000,000 EACH!</span>
+            </div>
+            <div style="margin-top:0.85rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
+                <span style="color:#cbd5e1;font-size:0.88rem;font-weight:600;">&#128274; Lifetime Cloud Archive (Pry 1 &ndash; SSS 3) + Automatic Entry Into the <strong style="color:#fde047;">₦50,000,000</strong> Student Award Pool</span>
+                <a href="/register" style="display:inline-block;background:linear-gradient(90deg,#facc15,#eab308);color:#0f172a;font-weight:900;font-size:0.95rem;padding:0.65rem 1.35rem;border-radius:0.65rem;text-decoration:none;box-shadow:0 6px 18px rgba(250,204,21,.4);white-space:nowrap;">Sign Up &amp; Upload 1st Term Result &rarr;</a>
+            </div>
+        </div>
+        <script>
+        (function(){
+            var slides = [
+                'SIGN UP YOUR CHILD &amp; UPLOAD THEIR <span style="color:#fde047;text-decoration:underline;text-underline-offset:4px;">1ST TERM RESULT NOW</span> &mdash; YOUR CHILD COULD BE AMONG THE <span style="color:#fde047;">10 LUCKY STUDENTS TO GRAB ₦5,000,000 EACH!</span>',
+                '<span style="color:#fde047;">TOTAL ₦50,000,000 AT STAKE!</span> ARCHIVE YOUR CHILD&rsquo;S 1ST TERM REPORT CARD TODAY FOR PERMANENT LIFETIME STORAGE &amp; A SHOT AT <span style="color:#fde047;">₦5,000,000 CASH!</span>',
+                'DON&rsquo;T MISS OUT PARENTS! START WITH THIS <span style="color:#fde047;">1ST TERM RESULT</span> (PRY 1 &ndash; SSS 3) &mdash; 10 VERIFIED STUDENTS WILL EACH WALK AWAY WITH <span style="color:#fde047;">₦5,000,000!</span>'
+            ];
+            var idx = 0, el = document.getElementById('rotatingStakeHeadline');
+            if (!el) return;
+            setInterval(function(){
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(6px)';
+                setTimeout(function(){
+                    idx = (idx + 1) % slides.length;
+                    el.innerHTML = slides[idx];
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+                }, 420);
+            }, 4200);
+        })();
+        </script>
         <div class="hero-split">
             <div>
                 <h1>Secure Your Child's Academic Records From Primary 1 to SSS 3</h1>
